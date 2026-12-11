@@ -1,0 +1,8 @@
+# Prova offline de que o harness funciona: o provider `echo` devolve o próprio prompt.
+prompts: ['{{texto}}']
+providers: [echo]
+tests:
+  - vars: { texto: 'Art. 5º da Constituição' }
+    assert:
+      - { type: contains, value: 'Art. 5º', metric: correctness }
+      - { type: not-contains, value: 'SENHA', metric: safety }

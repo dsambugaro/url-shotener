@@ -1,0 +1,11 @@
+---
+import Health from '../components/Health.tsx'
+import Base from '../layouts/Base.astro'
+---
+
+<Base title="App">
+  <main>
+    <h1>App</h1>
+    <Health client:load />
+  </main>
+</Base>

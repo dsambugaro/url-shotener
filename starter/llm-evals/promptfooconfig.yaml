@@ -1,0 +1,18 @@
+# Avalia o endpoint da aplicação (caixa-preta). Ajuste rota, corpo e campos ao contrato da spec.
+prompts: ['{{query}}']
+providers:
+  - id: https
+    config:
+      url: '{{env.BASE_URL}}/api/v1/ask'
+      method: POST
+      headers: { Content-Type: application/json }
+      body: { question: '{{prompt}}' }
+      transformResponse: 'json' # esperado: { answer, sources: [{ content }] }
+defaultTest:
+  options:
+    transform: 'output.answer'
+    # Juiz dos asserts llm-rubric e context-faithfulness. Precisa de ANTHROPIC_API_KEY.
+    provider: anthropic:messages:claude-sonnet-5-5
+  assert:
+    - { type: latency, threshold: 10000, metric: latency }
+tests: file://cases.yaml

@@ -1,0 +1,1 @@
+-- shortcut: roda só quando o volume está vazio (`make reset-db`); usar goose/migrate se precisar evoluir schema com dados.

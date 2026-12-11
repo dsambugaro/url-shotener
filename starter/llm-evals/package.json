@@ -1,0 +1,13 @@
+{
+  "name": "llm-evals",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "eval": "node run.mjs promptfooconfig.yaml",
+    "selfcheck": "node run.mjs selfcheck.yaml"
+  },
+  "devDependencies": {
+    "promptfoo": "0.126.0"
+  }
+}

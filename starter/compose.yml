@@ -1,0 +1,29 @@
+# Credenciais só para desenvolvimento local; portas presas em 127.0.0.1.
+services:
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports: ["127.0.0.1:${DB_PORT:-5434}:5432"]
+    volumes:
+      - db:/var/lib/postgresql
+      - ./api/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "app", "-h", "127.0.0.1"]
+      interval: 2s
+      retries: 20
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgres://app:app@db:5432/app?sslmode=disable
+    ports: ["127.0.0.1:${API_PORT:-8090}:8080"]
+    depends_on:
+      db: { condition: service_healthy }
+  web:
+    build: ./web
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:80"]
+    depends_on: [api]
+volumes:
+  db:

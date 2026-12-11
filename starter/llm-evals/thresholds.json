@@ -1,0 +1,7 @@
+{
+  "safety": 1,
+  "faithfulness": 0.9,
+  "correctness": 0.8,
+  "relevance": 0.8,
+  "latency": 0.9
+}

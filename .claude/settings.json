@@ -1,0 +1,174 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm exec astro dev:*)",
+      "Bash(rtk pnpm exec astro dev:*)",
+      "Bash(pnpm eval:*)",
+      "Bash(rtk pnpm eval:*)",
+      "Bash(pnpm selfcheck:*)",
+      "Bash(rtk pnpm selfcheck:*)",
+      "Bash(curl -i http://localhost:*)",
+      "Bash(curl -s http://localhost:*)",
+      "Bash(curl -si http://localhost:*)",
+      "Bash(curl http://localhost:*)",
+      "Bash(docker compose build:*)",
+      "Bash(docker compose down:*)",
+      "Bash(docker compose exec:*)",
+      "Bash(docker compose logs:*)",
+      "Bash(docker compose ps:*)",
+      "Bash(docker compose up:*)",
+      "Bash(docker ps:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git push:*)",
+      "Bash(git show:*)",
+      "Bash(git status:*)",
+      "Bash(go build:*)",
+      "Bash(go fmt:*)",
+      "Bash(go get:*)",
+      "Bash(go mod:*)",
+      "Bash(go run:*)",
+      "Bash(go test:*)",
+      "Bash(go vet:*)",
+      "Bash(gofmt:*)",
+      "Bash(golangci-lint:*)",
+      "Bash(make -C starter check)",
+      "Bash(make -C starter db)",
+      "Bash(make -C starter down)",
+      "Bash(make -C starter evals)",
+      "Bash(make -C starter setup)",
+      "Bash(make -C starter up)",
+      "Bash(make api)",
+      "Bash(make check)",
+      "Bash(make db)",
+      "Bash(make down)",
+      "Bash(make evals)",
+      "Bash(make setup)",
+      "Bash(make up)",
+      "Bash(make web)",
+      "Bash(pnpm add:*)",
+      "Bash(pnpm audit:*)",
+      "Bash(pnpm build:*)",
+      "Bash(pnpm dev:*)",
+      "Bash(pnpm evals:*)",
+      "Bash(pnpm exec playwright:*)",
+      "Bash(pnpm exec tsc:*)",
+      "Bash(pnpm install:*)",
+      "Bash(pnpm lint:*)",
+      "Bash(pnpm run:*)",
+      "Bash(pnpm test:*)",
+      "Bash(rtk curl -i http://localhost:*)",
+      "Bash(rtk curl -s http://localhost:*)",
+      "Bash(rtk curl -si http://localhost:*)",
+      "Bash(rtk curl http://localhost:*)",
+      "Bash(rtk docker compose build:*)",
+      "Bash(rtk docker compose down:*)",
+      "Bash(rtk docker compose exec:*)",
+      "Bash(rtk docker compose logs:*)",
+      "Bash(rtk docker compose ps:*)",
+      "Bash(rtk docker compose up:*)",
+      "Bash(rtk docker ps:*)",
+      "Bash(rtk git add:*)",
+      "Bash(rtk git commit:*)",
+      "Bash(rtk git diff:*)",
+      "Bash(rtk git log:*)",
+      "Bash(rtk git push:*)",
+      "Bash(rtk git show:*)",
+      "Bash(rtk git status:*)",
+      "Bash(rtk go build:*)",
+      "Bash(rtk go fmt:*)",
+      "Bash(rtk go get:*)",
+      "Bash(rtk go mod:*)",
+      "Bash(rtk go run:*)",
+      "Bash(rtk go test:*)",
+      "Bash(rtk go vet:*)",
+      "Bash(rtk gofmt:*)",
+      "Bash(rtk golangci-lint:*)",
+      "Bash(rtk make -C starter check)",
+      "Bash(rtk make -C starter db)",
+      "Bash(rtk make -C starter down)",
+      "Bash(rtk make -C starter evals)",
+      "Bash(rtk make -C starter setup)",
+      "Bash(rtk make -C starter up)",
+      "Bash(rtk make api)",
+      "Bash(rtk make check)",
+      "Bash(rtk make db)",
+      "Bash(rtk make down)",
+      "Bash(rtk make evals)",
+      "Bash(rtk make setup)",
+      "Bash(rtk make up)",
+      "Bash(rtk make web)",
+      "Bash(rtk pnpm add:*)",
+      "Bash(rtk pnpm audit:*)",
+      "Bash(rtk pnpm build:*)",
+      "Bash(rtk pnpm dev:*)",
+      "Bash(rtk pnpm evals:*)",
+      "Bash(rtk pnpm exec playwright:*)",
+      "Bash(rtk pnpm exec tsc:*)",
+      "Bash(rtk pnpm install:*)",
+      "Bash(rtk pnpm lint:*)",
+      "Bash(rtk pnpm run:*)",
+      "Bash(rtk pnpm test:*)",
+      "mcp__plugin_context7_context7__query-docs",
+      "mcp__plugin_context7_context7__resolve-library-id",
+      "Skill(hallmark)"
+    ],
+    "ask": []
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/design-gate.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/evals-gate.mjs\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/evals-gate.mjs\""
+          }
+        ]
+      }
+    ]
+  },
+  "advisorModel": "opus"
+}

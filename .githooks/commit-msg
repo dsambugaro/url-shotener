@@ -1,0 +1,9 @@
+#!/bin/sh
+# Conventional Commits no assunto.
+subject=$(grep -v '^#' "$1" | sed '/^[[:space:]]*$/d' | head -n 1)
+case $subject in "Merge "*|"Revert "*|"fixup! "*|"squash! "*) exit 0 ;; esac
+printf '%s\n' "$subject" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: [^ ].*' && exit 0
+echo "Commit fora do Conventional Commits: '$subject'" >&2
+echo "Formato: tipo(escopo): descrição   ex.: feat(api): lista processos paginados" >&2
+echo "Tipos: feat fix docs style refactor perf test build ci chore revert" >&2
+exit 1
