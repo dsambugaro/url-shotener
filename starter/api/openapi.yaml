@@ -1,5 +1,23 @@
 components:
   schemas:
+    DayClicks:
+      additionalProperties: false
+      properties:
+        clicks:
+          description: Cliques no dia
+          format: int64
+          minimum: 0
+          type: integer
+        date:
+          description: Dia em UTC
+          examples:
+            - "2026-01-31"
+          format: date
+          type: string
+      required:
+        - date
+        - clicks
+      type: object
     ErrorDetail:
       additionalProperties: false
       properties:
@@ -63,6 +81,227 @@ components:
       required:
         - status
       type: object
+    Link:
+      additionalProperties: false
+      properties:
+        createdAt:
+          description: Criação, em UTC
+          format: date-time
+          type: string
+        expiresAt:
+          description: Expiração, em UTC; null se o link não expira
+          format: date-time
+          type:
+            - string
+            - "null"
+        originalUrl:
+          description: URL de destino
+          examples:
+            - https://exemplo.com/artigo
+          type: string
+        shortCode:
+          description: Código de 7 caracteres [A-Za-z0-9]
+          examples:
+            - aB3xY9z
+          type: string
+        shortUrl:
+          description: Endereço curto completo
+          examples:
+            - http://localhost:3000/aB3xY9z
+          type: string
+      required:
+        - shortCode
+        - shortUrl
+        - originalUrl
+        - createdAt
+        - expiresAt
+      type: object
+    LinkWithClicks:
+      additionalProperties: false
+      properties:
+        clicks:
+          description: Total de cliques
+          format: int64
+          minimum: 0
+          type: integer
+        createdAt:
+          description: Criação, em UTC
+          format: date-time
+          type: string
+        expiresAt:
+          description: Expiração, em UTC; null se o link não expira
+          format: date-time
+          type:
+            - string
+            - "null"
+        originalUrl:
+          description: URL de destino
+          examples:
+            - https://exemplo.com/artigo
+          type: string
+        shortCode:
+          description: Código de 7 caracteres [A-Za-z0-9]
+          examples:
+            - aB3xY9z
+          type: string
+        shortUrl:
+          description: Endereço curto completo
+          examples:
+            - http://localhost:3000/aB3xY9z
+          type: string
+      required:
+        - clicks
+        - shortCode
+        - shortUrl
+        - originalUrl
+        - createdAt
+        - expiresAt
+      type: object
+    ListOutputBody:
+      additionalProperties: false
+      properties:
+        items:
+          description: Links, do mais recente para o mais antigo
+          items:
+            $ref: "#/components/schemas/LinkWithClicks"
+          maxItems: 100
+          type: array
+        total:
+          description: Total de links criados
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+        - items
+        - total
+      type: object
+    RecentClick:
+      additionalProperties: false
+      properties:
+        clickedAt:
+          description: Momento do acesso, em UTC
+          format: date-time
+          type: string
+        ip:
+          description: IP do visitante; null se desconhecido
+          examples:
+            - 203.0.113.7
+          type:
+            - string
+            - "null"
+        referrer:
+          description: Host de origem, ou (direto)
+          examples:
+            - exemplo.com
+          type: string
+        userAgent:
+          description: User-agent; null se não enviado
+          maxLength: 512
+          type:
+            - string
+            - "null"
+      required:
+        - clickedAt
+        - referrer
+        - userAgent
+        - ip
+      type: object
+    ReferrerClicks:
+      additionalProperties: false
+      properties:
+        clicks:
+          description: Cliques vindos desse host
+          format: int64
+          minimum: 1
+          type: integer
+        referrer:
+          description: Host de origem, ou (direto)
+          examples:
+            - exemplo.com
+          type: string
+      required:
+        - referrer
+        - clicks
+      type: object
+    ShortenInputBody:
+      additionalProperties: false
+      properties:
+        expiresAt:
+          description: Expiração opcional, no futuro
+          format: date-time
+          type: string
+        url:
+          description: URL de destino, http ou https
+          examples:
+            - https://exemplo.com/artigo
+          maxLength: 2048
+          type: string
+      required:
+        - url
+      type: object
+    Stats:
+      additionalProperties: false
+      properties:
+        clicksByDay:
+          description: Últimos 30 dias em UTC, incluindo hoje, em ordem crescente
+          items:
+            $ref: "#/components/schemas/DayClicks"
+          maxItems: 30
+          minItems: 30
+          type: array
+        createdAt:
+          description: Criação, em UTC
+          format: date-time
+          type: string
+        expiresAt:
+          description: Expiração, em UTC; null se o link não expira
+          format: date-time
+          type:
+            - string
+            - "null"
+        originalUrl:
+          description: URL de destino
+          examples:
+            - https://exemplo.com/artigo
+          type: string
+        recentClicks:
+          description: Cliques mais recentes primeiro
+          items:
+            $ref: "#/components/schemas/RecentClick"
+          maxItems: 20
+          type: array
+        shortCode:
+          description: Código de 7 caracteres [A-Za-z0-9]
+          examples:
+            - aB3xY9z
+          type: string
+        shortUrl:
+          description: Endereço curto completo
+          examples:
+            - http://localhost:3000/aB3xY9z
+          type: string
+        topReferrers:
+          description: Hosts com mais cliques, do maior para o menor
+          items:
+            $ref: "#/components/schemas/ReferrerClicks"
+          maxItems: 10
+          type: array
+        totalClicks:
+          description: Total de cliques desde a criação
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+        - totalClicks
+        - clicksByDay
+        - topReferrers
+        - recentClicks
+        - shortCode
+        - shortUrl
+        - originalUrl
+        - createdAt
+        - expiresAt
+      type: object
 info:
   title: API
   version: 1.0.0
@@ -90,4 +329,197 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorModel"
           description: Service Unavailable
-      summary: Estado da API e do banco
+      summary: Estado da API, do Postgres e do Redis
+  /api/v1/shorten:
+    post:
+      operationId: shorten
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShortenInputBody"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Link"
+          description: Created
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Cria um link curto
+  /api/v1/stats/{code}:
+    get:
+      operationId: stats
+      parameters:
+        - description: Código de 7 caracteres [A-Za-z0-9]; outro formato responde 404
+          in: path
+          name: code
+          required: true
+          schema:
+            description: Código de 7 caracteres [A-Za-z0-9]; outro formato responde 404
+            examples:
+              - aB3xY9z
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
+          description: OK
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Estatísticas de cliques de um link
+  /api/v1/urls:
+    get:
+      operationId: list-urls
+      parameters:
+        - description: Itens por página
+          explode: false
+          in: query
+          name: limit
+          schema:
+            default: 20
+            description: Itens por página
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - description: Itens a pular
+          explode: false
+          in: query
+          name: offset
+          schema:
+            default: 0
+            description: Itens a pular
+            format: int64
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListOutputBody"
+          description: OK
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Lista os links, do mais recente para o mais antigo
+  /{code}:
+    get:
+      operationId: redirect
+      parameters:
+        - description: Código de 7 caracteres [A-Za-z0-9]; outro formato responde 404
+          in: path
+          name: code
+          required: true
+          schema:
+            description: Código de 7 caracteres [A-Za-z0-9]; outro formato responde 404
+            examples:
+              - aB3xY9z
+            type: string
+      responses:
+        "302":
+          description: Found
+          headers:
+            Cache-Control:
+              schema:
+                description: Sempre no-store, para todo acesso contar
+                type: string
+            Location:
+              schema:
+                description: URL original
+                type: string
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "410":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Gone
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Redireciona para a URL original e registra o clique

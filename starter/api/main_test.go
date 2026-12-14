@@ -13,22 +13,20 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 )
 
-type fakeDB struct{ err error }
-
-func (f fakeDB) Ping(context.Context) error { return f.err }
-
 func TestHealth(t *testing.T) {
 	for _, tc := range []struct {
-		name string
-		db   fakeDB
-		want int
+		name              string
+		redisErr, postErr error
+		want              int
 	}{
-		{"db up", fakeDB{}, http.StatusOK},
-		{"db down", fakeDB{errors.New("down")}, http.StatusServiceUnavailable},
+		{"tudo no ar", nil, nil, http.StatusOK},
+		{"postgres fora", nil, errDown, http.StatusServiceUnavailable},
+		{"redis fora", errDown, nil, http.StatusServiceUnavailable},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			engine, _ := newAPI(&fakeCache{err: tc.redisErr}, &fakeStore{err: tc.postErr}, testBaseURL)
 			rec := httptest.NewRecorder()
-			routes(tc.db).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/health", nil))
+			engine.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/health", nil))
 			if rec.Code != tc.want {
 				t.Fatalf("status = %d, want %d", rec.Code, tc.want)
 			}
@@ -37,11 +35,13 @@ func TestHealth(t *testing.T) {
 }
 
 func TestEveryRouteIsDocumented(t *testing.T) {
-	engine, api := newAPI(fakeDB{})
+	engine, api := newAPI(&fakeCache{}, &fakeStore{}, testBaseURL)
 	versioned := regexp.MustCompile(`^/api/v\d+/`)
 	param := regexp.MustCompile(`[:*](\w+)`)
 	for _, r := range engine.Routes() {
-		if !versioned.MatchString(r.Path) {
+		// O link curto é a única exceção: precisa ser curto.
+		shortLink := r.Method == http.MethodGet && r.Path == "/:code"
+		if !shortLink && !versioned.MatchString(r.Path) {
 			t.Errorf("%s %s sem versão: use /api/v<número>/", r.Method, r.Path)
 		}
 		// As próprias rotas da documentação.
@@ -64,7 +64,7 @@ func TestEveryRouteIsDocumented(t *testing.T) {
 
 // openapi.yaml é a cópia versionada da documentação; `make openapi` atualiza.
 func TestOpenAPIFileIsCurrent(t *testing.T) {
-	_, api := newAPI(fakeDB{})
+	_, api := newAPI(&fakeCache{}, &fakeStore{}, testBaseURL)
 	want, err := api.OpenAPI().YAML()
 	if err != nil {
 		t.Fatal(err)
@@ -81,7 +81,7 @@ func TestOpenAPIFileIsCurrent(t *testing.T) {
 }
 
 func TestInternalErrorIsNotExposed(t *testing.T) {
-	engine, api := newAPI(fakeDB{})
+	engine, api := newAPI(&fakeCache{}, &fakeStore{}, testBaseURL)
 	huma.Get(api, "/api/v1/boom", func(context.Context, *struct{}) (*struct{}, error) {
 		return nil, errors.New("senha=123")
 	})
