@@ -1,11 +1,8 @@
 ---
-import Health from '../components/Health.tsx'
+import Home from '../components/Home.tsx'
 import Base from '../layouts/Base.astro'
 ---
 
-<Base title="App">
-  <main>
-    <h1>App</h1>
-    <Health client:load />
-  </main>
+<Base title="Encurtar um link" description="Crie links curtos e veja quantos cliques cada um recebeu.">
+  <Home client:load />
 </Base>

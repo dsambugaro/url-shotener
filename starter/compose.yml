@@ -14,16 +14,31 @@ services:
       test: ["CMD", "pg_isready", "-U", "app", "-h", "127.0.0.1"]
       interval: 2s
       retries: 20
+  redis:
+    image: redis:8-alpine
+    # É a fonte do vínculo código → URL: grava em disco antes de confirmar cada escrita.
+    command: redis-server --appendonly yes --appendfsync always
+    ports: ["127.0.0.1:${REDIS_PORT:-6380}:6379"]
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 2s
+      retries: 20
   api:
     build: ./api
     environment:
       DATABASE_URL: postgres://app:app@db:5432/app?sslmode=disable
+      REDIS_URL: redis://redis:6379/0
+      PUBLIC_BASE_URL: http://localhost:${WEB_PORT:-3000}
     ports: ["127.0.0.1:${API_PORT:-8090}:8080"]
     depends_on:
       db: { condition: service_healthy }
+      redis: { condition: service_healthy }
   web:
     build: ./web
     ports: ["127.0.0.1:${WEB_PORT:-3000}:80"]
     depends_on: [api]
 volumes:
   db:
+  redis:

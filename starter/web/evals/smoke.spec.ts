@@ -1,17 +1,12 @@
 import { expect, test } from '@playwright/test'
 
 // Um teste por critério de aceite, título começando pelo ID da spec (AC-NNN-n).
-// `request` cobre a API, `page` cobre a tela. AC-000-* é o smoke do esqueleto:
-// ao trocar a tela inicial, substitua o AC-000-2 na mesma mudança.
+// `request` cobre a API, `page` cobre a tela. AC-000-* é o smoke do esqueleto;
+// o AC-000-2 (tela inicial) foi substituído pelo AC-001-6.
 test('AC-000-1 API responde com o banco no ar', async ({ request }) => {
   const res = await request.get('/api/v1/health')
   expect(res.status()).toBe(200)
   expect(await res.json()).toEqual({ status: 'ok' })
-})
-
-test('AC-000-2 tela mostra o estado da API', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.getByRole('status')).toHaveText('API: ok')
 })
 
 test('AC-000-3 documentação da API está publicada', async ({ request }) => {

@@ -1,4 +1,7 @@
 export DATABASE_URL ?= postgres://app:app@localhost:5434/app?sslmode=disable
+export REDIS_URL ?= redis://localhost:6380/0
+# No desenvolvimento o link curto passa pelo proxy do `make web` (astro dev).
+export PUBLIC_BASE_URL ?= http://localhost:4321
 export ASTRO_TELEMETRY_DISABLED = 1
 # 8090 no host: a 8080 está ocupada nesta máquina.
 export ADDR ?= :8090
@@ -15,7 +18,7 @@ setup: hooks
 	cd web && pnpm install && pnpm exec playwright install chromium
 
 db:
-	docker compose up -d --wait db
+	docker compose up -d --wait db redis
 
 api: db
 	cd api && go run .
@@ -47,6 +50,7 @@ hooks:
 # Stack isolada e banco limpo: reproduzível e sem tocar nos dados de desenvolvimento.
 evals: export COMPOSE_PROJECT_NAME = evals
 evals: export DB_PORT = 5544
+evals: export REDIS_PORT = 6480
 evals: export API_PORT = 8180
 evals: export WEB_PORT = 3100
 evals: check

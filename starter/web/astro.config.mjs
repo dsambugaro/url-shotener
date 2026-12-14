@@ -2,6 +2,8 @@
 import react from '@astrojs/react'
 import { defineConfig } from 'astro/config'
 
+const api = process.env.API_URL ?? 'http://localhost:8090'
+
 export default defineConfig({
   integrations: [react()],
   // O realce de código usa estilo inline, que a CSP bloqueia.
@@ -20,5 +22,6 @@ export default defineConfig({
       ],
     },
   },
-  vite: { server: { proxy: { '/api': process.env.API_URL ?? 'http://localhost:8090' } } },
+  // A segunda regra é o link curto, que no build passa pelo nginx.
+  vite: { server: { proxy: { '/api': api, '^/[A-Za-z0-9]{7}(\\?.*)?$': api } } },
 })
